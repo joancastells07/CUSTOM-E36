@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E36 nets i elegants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un programa de concentració de clàssics alemanys, net i seriós
+   IDEA: la fitxa de build d'un garatge: foto gran, punts sobre el cotxe, etiqueta de peça
+   PICTURE: les fotos dels cotxes, grans, amb punts clicables a cada peça
+   COLOUR: asfalt fosc / paper clar, blau BMW com a únic accent
+   TYPE: Barlow Condensed per a títols (lletra de motorsport), Inter per al text
+   LAYOUT: graella de 6 fotos; visor a pantalla completa amb foto + panell lateral */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f3ef,#121315);--card:light-dark(#ffffff,#1b1d20);--ink:light-dark(#151617,#ecebe6);
+ --mute:light-dark(#5c5f63,#9a9ea4);--line:light-dark(#dedcd5,#2c2f33);--acc:#1c69d4;--acc2:light-dark(#0f4fa8,#5b9bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#121315;color:#ecebe6;padding-bottom:28px;border-bottom:4px solid var(--acc)}
+header h1{font-size:clamp(38px,6vw,64px);letter-spacing:.5px}
+header p{color:#b4b8bd;max-width:62ch;margin:10px 0 22px}
+.stripes{display:flex;gap:4px;margin-bottom:18px}.stripes i{display:block;width:34px;height:6px;border-radius:1px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button,.pill{font:500 15px Inter,sans-serif;border:1px solid #3a3e44;background:transparent;color:#ecebe6;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+button:focus-visible,a:focus-visible,.card:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;transition:transform .25s ease, box-shadow .25s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
+.card .ph{aspect-ratio:4/3;background:#000 center/cover no-repeat;position:relative}
+.card .ph span{position:absolute;left:12px;bottom:12px;background:rgba(10,11,12,.78);color:#fff;font-size:13px;padding:5px 10px;border-radius:999px}
+.card .tx{padding:16px 18px 18px}
+.tag{font-size:13px;color:var(--acc2);font-weight:600;margin-bottom:6px}
+.card h2{font-size:26px}
+.card .meta{color:var(--mute);font-size:14px;margin-top:8px}
+.note{color:var(--mute);font-size:14px;margin-top:26px}
+/* visor */
+.viewer{position:fixed;inset:0;z-index:20;background:#0b0c0d;display:none;grid-template-columns:minmax(0,1fr) 400px}
+.viewer.open{display:grid}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:56px 16px 16px}
+.frame{position:relative;max-width:100%;max-height:100%}
+.frame img{display:block;max-width:100%;max-height:calc(100vh - 80px);border-radius:6px}
+.spot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:var(--acc);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 0 rgba(28,105,212,.7);animation:pulse 2.2s infinite}
+.spot[aria-pressed=true]{background:#fff;color:var(--acc);animation:none;box-shadow:0 0 0 6px rgba(255,255,255,.25)}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(28,105,212,0)}100%{box-shadow:0 0 0 0 rgba(28,105,212,0)}}
+@media (prefers-reduced-motion:reduce){.spot{animation:none}.card{transition:none}}
+.top{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:8px;justify-content:space-between;z-index:2}
+.top .pill{background:rgba(20,21,23,.8)}
+.side{background:var(--card);color:var(--ink);overflow-y:auto;padding:22px 22px 40px;border-left:1px solid var(--line)}
+.side h2{font-size:32px;margin:4px 0 6px}
+.side .body{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.side p{margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+.chips button{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.part{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:14px 0}
+.part img{width:92px;height:92px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)}
+.part h3{font:600 15px/1.3 Inter,sans-serif;margin-bottom:3px}
+.price{font:700 20px "Barlow Condensed",sans-serif;color:var(--acc2);white-space:nowrap}
+.part p{font-size:13.5px;color:var(--mute);margin:4px 0 8px}
+.buy{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:6px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.hint{font-size:13px;color:var(--mute)}
+footer.band{border-top:1px solid var(--line)}
+footer ul{padding-left:18px;max-width:80ch}footer li{margin-bottom:6px}
+@media(max-width:900px){.viewer{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow-y:auto}
+ .stage{padding:56px 8px 8px}.frame img{max-height:58vh}.side{border-left:0;overflow:visible}}
+@media(max-width:600px){.spot{width:28px;height:28px;font-size:13px}.side h2{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="stripes"><i style="background:#81c4ff"></i><i style="background:#1c69d4"></i><i style="background:#e22718"></i></div>
+ <h1>E36 nets i elegants</h1>
+ <p>Sis E36 modificats amb bon gust, triats per al 318i berlina del 1991. Clica una foto per veure-la en gran i toca els punts blaus per veure cada peça amb el preu i el link per comprar-la.</p>
+ <div class="filters" role="group" aria-label="Filtrar per carrosseria">
+  <button data-f="all" aria-pressed="true">Tots</button><button data-f="Berlina" aria-pressed="false">Berlina</button><button data-f="Coupé" aria-pressed="false">Coupé</button>
+ </div>
+</div></header>
+<main class="band"><div class="wrap">
+ <div class="grid" id="grid"></div>
+ <p class="note">Preus consultats a les botigues el desembre de 2026: poden canviar. Els preus en $ estan passats a € de manera aproximada. Fotos dels cotxes triades a Pinterest; imatges de les peces de les botigues enllaçades.</p>
+</div></main>
+<footer class="band"><div class="wrap">
+ <h2 style="font-size:30px;margin-bottom:10px">Abans de comprar</h2>
+ <ul>
+  <li><b>Berlina vs coupé:</b> capó, aletes, portes, intermitents de cantonada, pilots i miralls NO són intercanviables. Para-xocs i faldons sí.</li>
+  <li><b>El teu és prelift (fins al 1996):</b> agafa peces que posin "prefacelift 1991-1996".</li>
+  <li><b>Suspensió:</b> coilovers o B12 són reforma d'importància a l'ITV (uns 190–260 € d'homologació). Sense homologar, multa de fins a 500 €.</li>
+  <li><b>Llantes:</b> sense tràmit si la roda és equivalent (±3 % de diàmetre i índexs iguals o superiors). Les JR necessiten els seus cargols.</li>
+  <li><b>Llums:</b> intermitents fumats amb marcatge E i llum ambre; el vinil groc als fars no passa l'ITV.</li>
+ </ul>
+</div></footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+ <div class="stage">
+  <div class="top"><button class="pill" id="prev" aria-label="Cotxe anterior">← Anterior</button><span><button class="pill" id="next" aria-label="Cotxe següent">Següent →</button> <button class="pill" id="close" aria-label="Tancar">✕ Tancar</button></span></div>
+  <div class="frame" id="frame"></div>
+ </div>
+ <aside class="side" id="side"></aside>
+</div>
+
+<script>
+{
+const DATA = {"cars": [{"id": "tealsedan", "tag": "1 · BERLINA OEM+ · LA MÉS SEMBLANT AL TEU", "title": "E36 berlina verda amb BBS Style 5", "body": "Berlina", "text": "És el més net de tots: alçada de sèrie o una mica més baix, llantes BBS de malla i un llavi davanter fi. És una <b>berlina com la teva</b>, així que totes les peces t'hi van directament. Amb el B12 i unes llantes equivalents, és la manera més fàcil de passar l'ITV.", "img": "img/c_tealsedan.jpg", "spots": [{"label": "Llantes", "x": 50, "y": 80, "parts": ["bbs5", "jr10", "jrbolts"]}, {"label": "Suspensió", "x": 46, "y": 63, "parts": ["b12"]}, {"label": "Llavi davanter", "x": 72, "y": 92, "parts": ["nonm_split"]}, {"label": "Pilots i intermitents", "x": 66, "y": 71, "parts": ["taillights"]}], "parts": ["b12", "bbs5", "jr10", "nonm_split", "jrbolts"]}, {"id": "blacksedan", "tag": "2 · BERLINA NEGRA · CLEAN AGRESSIU", "title": "E36 berlina negra amb splitter i multiradi", "body": "Berlina", "text": "També és <b>berlina</b>. Porta ronyons negres, un splitter davanter marcat, llantes multiradi còncaves i alçada baixa. A la foto els fars són grocs: és un vinil, i a Espanya l'ITV no ho accepta.", "img": "img/c_blacksedan.jpg", "spots": [{"label": "Ronyons", "x": 17, "y": 50, "parts": ["grille"]}, {"label": "Splitter", "x": 40, "y": 88, "parts": ["nonm_split"]}, {"label": "Llantes", "x": 63, "y": 67, "parts": ["jr28", "jrbolts"]}, {"label": "Suspensió", "x": 62, "y": 49, "parts": ["bc_br"]}, {"label": "Intermitents", "x": 48, "y": 61, "parts": ["ind_smoke"]}, {"label": "Fars", "x": 36, "y": 57, "parts": ["hl_black"]}, {"label": "Vidres tintats", "x": 88, "y": 18, "parts": ["tint"]}], "parts": ["grille", "nonm_split", "jr28", "bc_br", "ind_smoke", "jrbolts"]}, {"id": "red", "tag": "3 · COUPÉ VERMELL · ELEGANT", "title": "E36 coupé vermell amb llantes de malla", "body": "Coupé", "text": "Pintura vermella fosca, llantes de malla platejades amb llavi, baix però sense exagerar i un llavi davanter. És un <b>coupé</b>, però totes aquestes peces (suspensió, llantes i llavi) també van bé a la berlina.", "img": "img/c_red.jpg", "spots": [{"label": "Llantes", "x": 52, "y": 92, "parts": ["jr10", "jrbolts"]}, {"label": "Suspensió", "x": 7, "y": 46, "parts": ["bc_br"]}, {"label": "Llavi davanter", "x": 74, "y": 97, "parts": ["nonm_split"]}, {"label": "Vidres tintats", "x": 24, "y": 30, "parts": ["tint"]}], "parts": ["bc_br", "jr10", "nonm_split", "jrbolts"]}, {"id": "tealcoupe", "tag": "4 · COUPÉ BOSTON GREEN · EURO", "title": "E36 coupé verd amb llantes de radis i llavi", "body": "Coupé", "text": "Estil europeu clàssic: color de fàbrica, llantes de radis amb llavi polit, molt baix i intermitents ambre originals. És un <b>coupé</b>: les llantes i la suspensió t'hi van, però a la berlina el frontal i les llums són diferents.", "img": "img/c_tealcoupe.jpg", "spots": [{"label": "Llantes", "x": 51, "y": 61, "parts": ["jr6", "jrbolts"]}, {"label": "Suspensió", "x": 89, "y": 50, "parts": ["bc_br"]}, {"label": "Llavi davanter", "x": 22, "y": 80, "parts": ["nonm_split"]}, {"label": "Faldons", "x": 62, "y": 70, "parts": ["mecaskirts"]}], "parts": ["jr6", "bc_br", "nonm_split", "jrbolts"]}, {"id": "bluem3", "tag": "5 · M3 BLAU · OEM+ M", "title": "E36 M3 blau amb llantes polides", "body": "Coupé (M3)", "text": "Look M3 complet: para-xocs, faldons, llantes polides amb llavi i alçada baixa. Al teu 318i berlina el pots copiar amb el kit d'aspecte M3. Els para-xocs i els faldons són compatibles amb la berlina.", "img": "img/c_bluem3.jpg", "spots": [{"label": "Para-xocs M3", "x": 40, "y": 77, "parts": ["m3f"]}, {"label": "Llantes", "x": 72, "y": 71, "parts": ["jr9", "jrbolts"]}, {"label": "Faldons", "x": 82, "y": 74, "parts": ["mecaskirts"]}, {"label": "Darrere", "x": 93, "y": 60, "parts": ["diffuser", "m3r", "taillights"]}, {"label": "Suspensió", "x": 70, "y": 61, "parts": ["bc_br"]}, {"label": "Retrovisors M3", "x": 81, "y": 50, "parts": ["mirrors"]}], "parts": ["m3f", "mecaskirts", "diffuser", "m3r", "jr9", "bc_br"]}, {"id": "green", "tag": "6 · COUPÉ VERD · STANCE", "title": "E36 coupé verd stance amb camber", "body": "Coupé", "text": "És el més extrem de la llista: molt baix, molta caiguda negativa i llantes de malla amb molt de llavi. Queda espectacular, però per a un cotxe de diari amb ITV és el més complicat, perquè la caiguda i l'amplada de les rodes es revisen.", "img": "img/c_green.jpg", "spots": [{"label": "Llantes", "x": 88, "y": 73, "parts": ["jr9", "jrbolts"]}, {"label": "Suspensió i caiguda", "x": 97, "y": 48, "parts": ["bc_br", "camber"]}, {"label": "Llavi davanter", "x": 48, "y": 92, "parts": ["nonm_split"]}, {"label": "Fars i intermitents", "x": 55, "y": 62, "parts": ["hl_black", "ind_smoke"]}, {"label": "Vidres tintats", "x": 45, "y": 30, "parts": ["tint"]}], "parts": ["bc_br", "camber", "jr9", "nonm_split", "jrbolts"]}], "parts": {"b12": {"name": "Kit Eibach/Bilstein B12 Sportline", "price": "732,90 € (cotxes 06/92+) 1.074,44 € (09/90–05/92)", "note": "Rebaixa uns 45-50 / 30 mm. <b>Mira la data de fabricació del teu E36</b>: si és d'abans del 06/92, va la referència cara. És el més còmode per al dia a dia.", "url": "https://www.eibach-shop.com/b12-sportline-bmw-3-e36-09.90-05.92-p-137727.html", "shop": "Eibach Shop", "img": "parts/b12.jpg"}, "bbs5": {"name": "Alternativa: BBS Style 5 originals (segona mà)", "price": "variable", "note": "Són les llantes que porta el cotxe de la foto. Com que són originals BMW, és el més fàcil de passar a l'ITV. Busca 'BBS Style 5' a Wallapop o Milanuncios. La imatge és la JR-10, que s'hi assembla.", "url": "https://es.wallapop.com/app/search?keywords=bbs%20style%205%20e36", "shop": "Wallapop", "img": "parts/bbs5.jpg"}, "bc_br": {"name": "Coilovers BC Racing BR (E36 no-M)", "price": "957,02 €", "note": "Per a E36 no-M3 92-98. Alçada i caiguda regulables. A l'ITV és reforma d'importància: cal homologar-los (uns 190–260 €).", "url": "https://www.driftworks.com/eu/bc-racing-br-ra-coilovers-bmw-3-series-e36-92-98.html", "shop": "Driftworks EU", "img": "parts/bc_br.jpg"}, "camber": {"name": "Copel·les de caiguda regulables (camber plates)", "price": "70 €", "note": "Per a E36 318i/320i/325i/328i i M3. Van amb coilovers. Molta caiguda gasta el pneumàtic per dins i pot donar problemes a l'ITV.", "url": "https://www.llracing.eu/spd/CN-TM-003/Camber-Plates-BMW-E36", "shop": "LL Racing", "img": "parts/camber.jpg"}, "diffuser": {"name": "Difusor posterior look M3 (ABS)", "price": "15,75 €", "note": "Per a totes les E36 berlina, coupé, cabrio, touring i compact del 1990-1999 (no per a les que porten pack M).", "url": "https://www.mecatechnic.com/en-GB/p/m3-look-rear-diffuser-for-bmw-series-3-e36_BK51220", "shop": "Mecatechnic", "img": "parts/diffuser.jpg"}, "grille": {"name": "Ronyons negres look M3", "price": "69,90 €", "note": "Hi ha versions per a berlina, coupé, cabrio i touring. Tria la versió <b>1992-1996 (prelift)</b>, que és la teva. Els ronyons no compten com a reforma per a l'ITV.", "url": "https://europremiumparts.com/en-it/products/black-front-grilles-m3-look-for-bmw-3-series-e36-1992-to-1999", "shop": "Euro Premium Parts", "img": "parts/grille.jpg"}, "ind_smoke": {"name": "Intermitents davanters fumats (berlina)", "price": "29,70 €", "note": "Específics per a <b>berlina</b>, touring i compact (els de coupé no hi van). Han de portar marcatge E: amb bombeta ambre, els fumats passen l'ITV.", "url": "https://www.ebay.de/p/1243436669", "shop": "eBay.de", "img": "parts/ind_smoke.jpg"}, "jr10": {"name": "Llantes Japan Racing JR-10 (malla, estil BBS)", "price": "des de 145 € / unitat", "note": "La més semblant a les BBS de malla de la foto. Demana-les en 5×120 i amb un ET que et deixi la roda equivalent.", "url": "https://llantasyruedas.es/inicio/197-177267-llanta-para-coche-japan-racing-jr10.html", "shop": "Llantas y Ruedas", "img": "parts/jr10.jpg"}, "jr28": {"name": "Llantes Japan Racing JR-28 (multiradi còncava)", "price": "des de 195 € / unitat", "note": "Té el mateix aire de radis fins i còncaus que les de la berlina negra. Busca-les en 18\" i comprova l'equivalència.", "url": "https://llantasyruedas.es/inicio/1127-177380-llanta-para-coche-japan-racing-jr28.html", "shop": "Llantas y Ruedas", "img": "parts/jr28.jpg"}, "jr6": {"name": "Llantes Japan Racing JR-6 (5 radis amb llavi)", "price": "des de 150 € / unitat", "note": "Llanta de radis amb llavi polit, la que més s'acosta a les llantes desmuntables de la foto.", "url": "https://llantasyruedas.es/inicio/278-177184-llanta-para-coche-japan-racing-jr6.html", "shop": "Llantas y Ruedas", "img": "parts/jr6.jpg"}, "jr9": {"name": "Llantes Japan Racing JR-9 (estil BBS RS)", "price": "des de 145 € / unitat", "note": "Llanta de malla amb aspecte clàssic, perfecta per a l'OEM+. Fes-la servir en 5×120 i amb els cargols JR.", "url": "https://llantasyruedas.es/inicio/198-177256-japan-racing-jr9-llanta-para-coche.html", "shop": "Llantas y Ruedas", "img": "parts/jr9.jpg"}, "jrbolts": {"name": "Joc de cargols per a llantes JR", "price": "45 €", "note": "Les JR <b>no</b> funcionen amb els cargols de sèrie de BMW: cal aquest joc.", "url": "https://llantasyruedas.es/inicio/2853-178413-kit-tornilleria-tuerca-para-llantas-japan-racing-solo-compra-con-llantas.html", "shop": "Llantas y Ruedas", "img": "parts/jrbolts.jpg"}, "m3f": {"name": "Para-xocs davanter M3 ABS amb llavi", "price": "99,99 €", "note": "Va bé a berlina, coupé, touring i cabrio <b>prefacelift 1991-1996</b>. És el teu cas.", "url": "https://protuning.com/en/71493-full-set-m3-m-sport-front-bumper-with-lip-made-from-abs-plastic-for-bmw-e36", "shop": "ProTuning", "img": "parts/m3f.jpg"}, "m3r": {"name": "Para-xocs posterior M3 (rèplica)", "price": "280 $ (EUA)", "note": "Va bé a tots els E36 coupé i berlina. És una botiga dels EUA: enviament i duanes a part.", "url": "https://www.garagistic.com/products/e36-m3-rear-bumper-m3-2-door-coupe-convertible-sedan", "shop": "Garagistic", "img": "parts/m3r.jpg"}, "mecaskirts": {"name": "Faldons laterals look M3 (ABS)", "price": "91,58 €", "note": "Específics per a E36 <b>berlina</b>, touring, coupé i cabrio (11/1989-12/1999). No van si el cotxe ja porta M-Technic.", "url": "https://www.mecatechnic.com/en-GB/p/m3-look-rocker-panels-for-bmw-3-series-e36-sedan-touring-coupe-and-cabriolet-11-1989-12-1999_BK45004", "shop": "Mecatechnic", "img": "parts/mecaskirts.jpg"}, "nonm_split": {"name": "Llavi / splitter davanter per a para-xocs de sèrie (no M)", "price": "189,67 $ (~163 €)", "note": "Per a E36 no-M, tant prelift com facelift, i va bé al para-xocs de sèrie de la berlina. És d'ABS i es pot pintar. Si el cotxe s'ha de quedar baix, compte amb els bordons.", "url": "https://www.ebay.de/itm/354619620905", "shop": "eBay (EasyTuni)", "img": "parts/nonm_split.jpg"}, "hl_black": {"name": "Fars Angel Eyes negres DEPO (berlina/touring)", "price": "269,99 €", "note": "Fars amb l'interior negre, que és el que dona la mirada fosca que veus a la foto. Aquesta versió és la de <b>berlina</b> (la de coupé és diferent). Porten marcatge E, així que passen l'ITV. El vinil groc que surt a la foto, en canvi, no el passa.", "url": "https://www.ebay.de/p/2145608228", "shop": "eBay.de", "img": "parts/hl_black.jpg"}, "taillights": {"name": "Pilots posteriors vermell-blanc look M3 + intermitents (berlina prelift)", "price": "119,99 € el joc", "note": "Inclou els pilots de darrere, els intermitents de davant i els laterals, tot específic per a <b>berlina prelift</b>. És el look 'Euro' net que porten molts E36 OEM+.", "url": "https://www.ebay.de/itm/186924347275", "shop": "eBay.de (Port84)", "img": "parts/taillights.jpg"}, "mirrors": {"name": "Retrovisors M3 elèctrics i plegables", "price": "362,18 €", "note": "Botiga espanyola. Segons la botiga, n'hi ha versió per a coupé i per a <b>berlina</b> (les bases són diferents) i estan homologats per a l'ITV.", "url": "https://www.recambiosyaccesoriosbmw.com/en/products/electric-and-folding-retrisers-type-m3-for-bmw-e36", "shop": "Recambios y Accesorios BMW", "img": "parts/mirrors.jpg"}, "tint": {"name": "Vidres tintats (lámina solar homologada)", "price": "70–150 € al taller", "note": "Només als vidres de darrere i a la lluna posterior. Per passar l'ITV, el taller t'ha de donar el certificat d'homologació de la làmina. Si ho fas tu, hi ha kits homologats per menys de 30 €.", "url": "https://www.race.es/tintar-lunas-precio-cristales-coche", "shop": "RACE (guia i preus)", "img": "parts/tint.jpg"}}};
+const $ = s => document.querySelector(s);
+const grid = $('#grid'), viewer = $('#viewer'), frame = $('#frame'), side = $('#side');
+let filter = 'all', cur = -1, spotSel = -1;
+
+function list(){ return DATA.cars.filter(c => filter === 'all' || c.body.startsWith(filter)); }
+
+function renderGrid(){
+  grid.innerHTML = list().map(c => `
+   <button class="card" data-id="${c.id}" aria-label="Obrir ${c.title}">
+    <div class="ph" style="background-image:url('${c.img}')"><span>${c.body}</span></div>
+    <div class="tx"><div class="tag">${c.tag}</div><h2>${c.title}</h2>
+    <div class="meta">${c.spots.length} punts · ${new Set(c.spots.flatMap(s=>s.parts)).size} peces</div></div>
+   </button>`).join('');
+}
+
+function partHTML(k){
+  const p = DATA.parts[k];
+  return `<div class="part"><img src="${p.img}" alt="" loading="lazy">
+   <div><h3>${p.name}</h3><div class="price">${p.price}</div><p>${p.note}</p>
+   <a class="buy" href="${p.url}" target="_blank" rel="noopener">Veure a ${p.shop} ↗</a></div></div>`;
+}
+
+function renderSide(){
+  const c = DATA.cars[cur];
+  const keys = spotSel < 0 ? [...new Set(c.spots.flatMap(s=>s.parts))] : c.spots[spotSel].parts;
+  side.innerHTML = `<div class="tag">${c.tag}</div><h2 id="vTitle">${c.title}</h2>
+   <span class="body">Carrosseria: ${c.body}</span><p>${c.text}</p>
+   <div class="chips"><button data-s="-1" aria-pressed="${spotSel<0}">Totes les peces</button>${c.spots.map((s,i)=>`<button data-s="${i}" aria-pressed="${spotSel===i}">${i+1}. ${s.label}</button>`).join('')}</div>
+   <div class="hint">${spotSel<0 ? 'Toca un punt de la foto per veure només aquella zona.' : 'Zona: ' + c.spots[spotSel].label}</div>
+   ${keys.map(partHTML).join('')}`;
+  frame.querySelectorAll('.spot').forEach((b,i)=>b.setAttribute('aria-pressed', i===spotSel));
+}
+
+function open(i, push=true){
+  cur = i; spotSel = -1;
+  const c = DATA.cars[i];
+  frame.innerHTML = `<img src="${c.img}" alt="${c.title}">` + c.spots.map((s,j)=>
+    `<button class="spot" style="left:${s.x}%;top:${s.y}%" data-s="${j}" aria-label="${s.label}" aria-pressed="false">${j+1}</button>`).join('');
+  renderSide(); side.scrollTop = 0;
+  viewer.classList.add('open'); document.body.style.overflow = 'hidden';
+  if (push && location.hash !== '#' + c.id) history.replaceState(null, '', '#' + c.id);
+  $('#close').focus();
+}
+function close(){
+  viewer.classList.remove('open'); document.body.style.overflow = '';
+  history.replaceState(null, '', location.pathname + location.search);
+  const card = grid.querySelector(`[data-id="${DATA.cars[cur]?.id}"]`); if (card) card.focus();
+}
+function step(d){ open((cur + d + DATA.cars.length) % DATA.cars.length); }
+function pick(i){ spotSel = (spotSel === i) ? -1 : i; renderSide(); if (window.innerWidth <= 900) side.scrollIntoView({behavior:'smooth'}); }
+
+grid.addEventListener('click', e => { const b = e.target.closest('.card'); if (b) open(DATA.cars.findIndex(c => c.id === b.dataset.id)); });
+frame.addEventListener('click', e => { const b = e.target.closest('.spot'); if (b) pick(+b.dataset.s); });
+side.addEventListener('click', e => { const b = e.target.closest('.chips button'); if (b) { spotSel = +b.dataset.s; renderSide(); } });
+$('#close').onclick = close; $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
+document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderGrid(); });
+document.addEventListener('keydown', e => {
+  if (!viewer.classList.contains('open')) return;
+  if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+});
+function fromHash(){ const i = DATA.cars.findIndex(c => '#' + c.id === location.hash); if (i >= 0) open(i, false); }
+window.addEventListener('hashchange', fromHash);
+renderGrid(); fromHash();
+}
+</script>
+</body>
+</html>
