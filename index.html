@@ -526,7 +526,7 @@ try { cart = JSON.parse(localStorage.getItem(KEY+'-cat') || '{}'); } catch(e) {}
 const saveCart = () => { try { localStorage.setItem(KEY+'-cat', JSON.stringify(cart)); } catch(e){} };
 const toast = document.createElement('div'); toast.className = 'toast'; document.body.appendChild(toast);
 let tt; const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1800); };
-function syncBtns(){ document.querySelectorAll('.addc').forEach(b => { const on = cart[b.dataset.k] != null; b.classList.toggle('in-cart', on); b.textContent = on ? '✓ A la cistella' : '+ Afegir a la cistella'; }); }
+function syncBtns(){ document.querySelectorAll('.addc').forEach(b => { const on = cart[b.dataset.k] != null; const t = on ? '✓ A la cistella' : '+ Afegir a la cistella'; if (b.classList.contains('in-cart') !== on) b.classList.toggle('in-cart', on); if (b.textContent !== t) b.textContent = t; }); }
 document.addEventListener('click', e => {
   const b = e.target.closest('.addc'); if (!b) return;
   const k = b.dataset.k, x = CATX[k] || {};
@@ -534,7 +534,7 @@ document.addEventListener('click', e => {
   else { cart[k] = x.qty || 1; say((x.noES ? 'Afegit, però compte: no envien a Espanya' : 'Afegit a la cistella') + ' ↓'); }
   saveCart(); render(); syncBtns();
 });
-new MutationObserver(syncBtns).observe(document.body, {childList:true, subtree:true});
+let syncQ = 0; const mo = new MutationObserver(() => { if (syncQ) return; syncQ = requestAnimationFrame(() => { syncQ = 0; syncBtns(); }); }); ['cat','side'].forEach(id => { const el = document.getElementById(id); if (el) mo.observe(el, {childList:true, subtree:true}); });
 
 
 list.innerHTML = GROUPS.map(g => `<div class="lg-group"><h3>${g.title}</h3><div class="hint">${g.hint}</div>` + g.items.map(it => `
