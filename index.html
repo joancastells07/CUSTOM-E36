@@ -196,6 +196,17 @@ footer ul{padding-left:18px;max-width:80ch}footer li{margin-bottom:6px}
 .lg-notes h3{font-size:26px;margin-bottom:8px}
 .lg-notes ul{padding-left:18px}.lg-notes li{margin-bottom:6px;font-size:14.5px}
 .navlink{font:600 15px Inter,sans-serif;color:#fff;background:#e22718;border-radius:999px;padding:9px 16px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.addc{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:7px;border:1px solid var(--acc);background:transparent;color:var(--acc2);font:600 14px Inter,sans-serif;cursor:pointer;margin-top:6px;transition:background .2s,color .2s,transform .2s}
+.addc:hover{transform:translateY(-2px)}.addc.in-cart{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.lg-cat{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.lg-cat .ci{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.lg-cat .ci img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:6px}
+.lg-cat .ci small{display:block;color:var(--mute)}
+.lg-cat .ci .x{margin:0;min-height:32px;padding:4px 10px}
+.lg-cat .qty{display:inline-flex;gap:4px;align-items:center;margin-top:3px}
+.lg-cat .qty button{margin:0;min-height:28px;padding:0 9px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#1f9d55;color:#fff;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;z-index:50;transition:.35s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.lg-grid{grid-template-columns:1fr}.lg-sum{position:static}}
 @media(max-width:600px){.lg-item{grid-template-columns:88px minmax(0,1fr)}.lg-item .im{width:88px;height:88px}}
 
@@ -244,7 +255,7 @@ footer ul{padding-left:18px;max-width:80ch}footer li{margin-bottom:6px}
  <div class="lg-head reveal">
   <div class="stripes"><i style="background:#81c4ff"></i><i style="background:#1c69d4"></i><i style="background:#e22718"></i></div>
   <h2>Peces per circular legal</h2>
-  <p>No són idees de Pinterest: són les peces que hem buscat per al <b>teu 318i berlina del 1991</b>, a botigues que <b>envien a Espanya</b>. Tria què compraries i la calculadora et suma el preu, l'enviament i el que costaria homologar el que ho necessiti per a l'ITV.</p>
+  <p>No són idees de Pinterest: són les peces que hem buscat per al <b>teu 318i berlina del 1991</b>, a botigues que <b>envien a Espanya</b>. Tria què compraries (també pots afegir qualsevol peça del <b>Catàleg de peces</b> amb el botó "+ Afegir a la cistella") i la calculadora et suma el preu, l'enviament i el que costaria homologar el que ho necessiti per a l'ITV.</p>
   <div class="lg-legend"><span class="lgb ok">Sense tràmit</span> es posa i ja està (si porta el marcatge E quan és un llum). <span class="lgb ref">Reforma ITV</span> cal un certificat de taller/enginyer i passar l'ITV de reforma.</div>
  </div>
  <div class="lg-grid">
@@ -291,7 +302,7 @@ const DATA = {"cars": [{"id": "tealsedan", "tag": "1 · BERLINA OEM+ · LA MÉS 
 const CAT = {Llantes:['bbs5','jr10','jr28','jr6','jr9','jrbolts','alpw','mcontour','style24'],Suspensió:['b12','bc_br','camber','arb','strut_m40'],Carrosseria:['nonm_split','m3f','mecaskirts','diffuser','m3r','mlip','roofsp','grille','mirrors','tint'],Llums:['hl_black','ind_smoke','taillights','fogs'],Interior:['shifter']};
 const $ = s => document.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cars = DATA.cars, parts = DATA.parts;
+const cars = DATA.cars, parts = DATA.parts; window.E36_PARTS = parts;
 const partsOf = c => [...new Set(c.spots.flatMap(s => s.parts))];
 let filter = 'all', cur = -1, spotSel = -1, catTab = 'Totes';
 
@@ -343,7 +354,7 @@ function partHTML(k, i=0){
   const p = parts[k];
   return `<div class="part" style="animation-delay:${i*70}ms"><img src="${p.img}" alt="" loading="lazy">
    <div><h3>${p.name}</h3><div class="price">${p.price}</div><p>${p.note}</p>
-   <a class="buy" href="${p.url}" target="_blank" rel="noopener">Veure a ${p.shop} ↗</a></div></div>`;
+   <a class="buy" href="${p.url}" target="_blank" rel="noopener">Veure a ${p.shop} ↗</a> <button type="button" class="addc" data-k="${k}">+ Afegir a la cistella</button></div></div>`;
 }
 function euros(keys){ let s = 0, n = 0; keys.forEach(k => { const m = parts[k].price.match(/(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:[.,]\d+)?)\s*€/); if (m) { s += parseFloat(m[1].replace(/\./g,'').replace(',','.')); n++; } }); return {s, n}; }
 
@@ -495,6 +506,36 @@ try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); sel = new Set(s.s
 const eur = n => n.toLocaleString('ca-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const list = document.getElementById('lgList'), sum = document.getElementById('lgSum');
+/* Peces del catàleg: preu en € per unitat (aprox. si venia en $/£), unitats per defecte, tràmit ITV */
+const CATX = {
+ b12:{eur:1074.44,ref:'suspensio',n:'La versió 09/90–05/92, la del teu cotxe'}, bbs5:{eur:null,ref:null,n:'Preu variable: posa-hi el que trobis'},
+ bc_br:{eur:957.02,ref:'suspensio'}, camber:{eur:70,ref:'suspensio'}, diffuser:{eur:15.75,ref:'carrosseria'},
+ grille:{eur:69.90,ref:null}, ind_smoke:{eur:29.70,ref:null,noES:true}, jr10:{eur:145,qty:4,ref:null,n:'Sense tràmit si la roda és equivalent'},
+ jr28:{eur:195,qty:4,ref:null,n:'Sense tràmit si la roda és equivalent'}, jr6:{eur:150,qty:4,ref:null,n:'Sense tràmit si la roda és equivalent'},
+ jr9:{eur:145,qty:4,ref:null,n:'Sense tràmit si la roda és equivalent'}, jrbolts:{eur:45,ref:null}, m3f:{eur:99.99,ref:'carrosseria'},
+ m3r:{eur:240,ref:'carrosseria',ap:true,n:'280 $ dels EUA: duanes a part'}, mecaskirts:{eur:91.58,ref:'carrosseria'}, nonm_split:{eur:163,ref:'carrosseria',ap:true},
+ hl_black:{eur:269.99,ref:null,n:'Amb marcatge E'}, taillights:{eur:119.99,ref:null}, mirrors:{eur:362.18,ref:null,n:'Homologats segons la botiga'},
+ tint:{eur:110,ref:null,ap:true,n:'Cal el certificat de la làmina'}, strut_m40:{eur:34.08,ref:null}, arb:{eur:602.42,ref:'suspensio'},
+ alpw:{eur:325,qty:4,ref:null,ap:true,n:'Sense tràmit si la roda és equivalent'}, mlip:{eur:215,ref:'carrosseria',ap:true},
+ roofsp:{eur:110,ref:'carrosseria',ap:true}, shifter:{eur:48,ref:null,ap:true}, fogs:{eur:39.19,ref:null,noES:true},
+ mcontour:{eur:282.10,qty:4,ref:null,n:'Sense tràmit si la roda és equivalent'}, style24:{eur:670,ref:null,n:'Joc de 4'}
+};
+const P = window.E36_PARTS || {};
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem(KEY+'-cat') || '{}'); } catch(e) {}
+const saveCart = () => { try { localStorage.setItem(KEY+'-cat', JSON.stringify(cart)); } catch(e){} };
+const toast = document.createElement('div'); toast.className = 'toast'; document.body.appendChild(toast);
+let tt; const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1800); };
+function syncBtns(){ document.querySelectorAll('.addc').forEach(b => { const on = cart[b.dataset.k] != null; b.classList.toggle('in-cart', on); b.textContent = on ? '✓ A la cistella' : '+ Afegir a la cistella'; }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.addc'); if (!b) return;
+  const k = b.dataset.k, x = CATX[k] || {};
+  if (cart[k] != null) { delete cart[k]; say('Tret de la cistella'); }
+  else { cart[k] = x.qty || 1; say((x.noES ? 'Afegit, però compte: no envien a Espanya' : 'Afegit a la cistella') + ' ↓'); }
+  saveCart(); render(); syncBtns();
+});
+new MutationObserver(syncBtns).observe(document.body, {childList:true, subtree:true});
+
 
 list.innerHTML = GROUPS.map(g => `<div class="lg-group"><h3>${g.title}</h3><div class="hint">${g.hint}</div>` + g.items.map(it => `
  <label class="lg-item reveal" data-id="${it.id}">
@@ -510,10 +551,11 @@ list.innerHTML = GROUPS.map(g => `<div class="lg-group"><h3>${g.title}</h3><div 
 function save(){ try { localStorage.setItem(KEY, JSON.stringify({sel:[...sel], budget})); } catch(e){} }
 function render(){
   list.querySelectorAll('.lg-item').forEach(el => { const on = sel.has(el.dataset.id); el.classList.toggle('sel', on); el.querySelector('input').checked = on; });
-  const chosen = ALL.filter(it => sel.has(it.id));
+  const catItems = Object.keys(cart).filter(k => P[k]).map(k => { const x = CATX[k] || {}; return {k, id:'cat_'+k, name:P[k].name, img:P[k].img, q:cart[k], price:(x.eur||0)*cart[k], ship:null, reforma:x.ref||null, x}; });
+  const chosen = ALL.filter(it => sel.has(it.id)).concat(catItems);
   const parts = chosen.reduce((a,it)=>a+it.price,0);
   const ship = chosen.reduce((a,it)=>a+(it.ship||0),0);
-  const unknown = chosen.filter(it => it.ship===null).length;
+  const unknown = chosen.filter(it => it.ship===null).length; const noES = catItems.filter(c => c.x.noES).length;
   const refs = [...new Set(chosen.map(it=>it.reforma).filter(Boolean))];
   const homo = refs.reduce((a,r)=>a+HOMO[r].cost,0) + (refs.length ? ITV_REFORMA : 0);
   const total = parts + ship + homo;
@@ -527,6 +569,7 @@ function render(){
   else if (chosen.length) steps.push('Munta-ho. Amb les peces triades no cal passar cap ITV extra.');
   sum.innerHTML = `<h3>La teva compra</h3>
    ${chosen.length ? '' : '<p class="msg">Marca les peces que compraries.</p>'}
+   ${catItems.length ? `<div class="lg-cat"><div class="hint">Del catàleg (${catItems.length})</div>` + catItems.map(c => `<div class="ci"><img src="${c.img}" alt=""><div>${esc(c.name)}<small>${c.x.eur==null ? 'preu variable' : (c.x.ap?'~':'') + eur(c.x.eur) + (c.q>1?' × '+c.q+' = '+eur(c.price):'')} · ${c.reforma ? 'Reforma ITV' : 'Sense tràmit'}${c.x.noES ? ' · <b>no envien a Espanya</b>' : ''}${c.x.n ? ' · '+c.x.n : ''}</small>${(c.x.qty||c.q>1) ? `<span class="qty"><button type="button" data-q="${c.k}" data-d="-1" aria-label="Menys">−</button>${c.q}<button type="button" data-q="${c.k}" data-d="1" aria-label="Més">+</button></span>` : ''}</div><button type="button" class="x" data-rm="${c.k}" aria-label="Treure">✕</button></div>`).join('') + '</div>' : ''}
    <div class="ln"><span>Peces (${chosen.length})</span><span>${eur(parts)}</span></div>
    <div class="ln"><span>Enviaments${unknown ? ` <small>(+${unknown} a consultar)</small>` : ''}</span><span>${eur(ship)}</span></div>
    ${refs.map(r => `<div class="ln"><span>${HOMO[r].name}</span><span>~${eur(HOMO[r].cost)}</span></div>`).join('')}
@@ -535,11 +578,14 @@ function render(){
    <div class="bud"><label for="lgBud">El meu pressupost</label><input id="lgBud" type="number" min="0" step="10" value="${budget}"> €</div>
    <div class="bar2"><i class="${over?'over':''}" style="width:${pct}%"></i></div>
    <div class="msg">${over ? `Et passes ${eur(total-budget)} del pressupost.` : `Et queden ${eur(budget-total)}.`}</div>
+   ${noES ? `<div class="warn">${noES} peça(es) del catàleg són de venedors que no envien a Espanya: busca-les en una altra botiga.</div>` : ''}
    ${unknown ? '<div class="warn">Hi ha enviaments que la botiga no mostra fins a la cistella: el total pot pujar una mica.</div>' : ''}
    ${steps.length ? '<ol>' + steps.map(s=>`<li>${s}</li>`).join('') + '</ol>' : ''}
    <button type="button" id="lgReset">Buidar la selecció</button>`;
   document.getElementById('lgBud').addEventListener('change', e => { budget = Math.max(0, +e.target.value || 0); save(); render(); });
-  document.getElementById('lgReset').addEventListener('click', () => { sel.clear(); save(); render(); });
+  document.getElementById('lgReset').addEventListener('click', () => { sel.clear(); cart = {}; save(); saveCart(); render(); syncBtns(); });
+  sum.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { delete cart[b.dataset.rm]; saveCart(); render(); syncBtns(); }));
+  sum.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.q; cart[k] = Math.max(1, (cart[k]||1) + +b.dataset.d); saveCart(); render(); }));
 }
 list.addEventListener('change', e => {
   const inp = e.target.closest('input'); if (!inp) return;
@@ -547,7 +593,7 @@ list.addEventListener('change', e => {
   if (inp.checked) { if (g.one) g.items.forEach(it => sel.delete(it.id)); sel.add(id); } else sel.delete(id);
   save(); render();
 });
-render();
+render(); syncBtns();
 const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io2.unobserve(e.target); } }), {rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('#legals .reveal').forEach(el => io2.observe(el));
 }
