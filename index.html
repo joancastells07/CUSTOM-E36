@@ -401,14 +401,24 @@ function renderSide(){
 function parseOne(sh){
   const [t, d] = sh.split(':');
   if (t === 'e') { const [cx,cy,rx,ry] = d.split(',').map(Number); return {t, cx, cy, rx, ry, box:[cx-rx, cy-ry, cx+rx, cy+ry]}; }
-  const pts = d.trim().split(/\s+/).map(p => p.split(',').map(Number));
+  const raw = d.trim().split(/\s+/), pts = raw.map(p => p.replace('!','').split(',').map(Number)), hard = raw.map(p => p.endsWith('!'));
   const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
-  return {t:'p', pts, box:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
+  return {t:'p', pts, hard, box:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
 }
 function shapesOf(s){ return (s.shape || `e:${s.x},${s.y},5,7`).split(';').map(parseOne); }
 function parseShape(s){ const a = shapesOf(s)[0]; return a; }
+function smoothPath(P, H){
+  // closed Catmull-Rom curve through every point; a point marked "!" stays a sharp corner
+  const n = P.length, f = v => +v.toFixed(2), g = i => P[(i + n) % n];
+  let d = `M${f(P[0][0])},${f(P[0][1])}`;
+  for (let i = 0; i < n; i++){
+    const a = g(i-1), b = g(i), c = g(i+1), e = g(i+2), kb = H[i] ? 0 : 1/6, kc = H[(i+1)%n] ? 0 : 1/6;
+    d += `C${f(b[0]+(c[0]-a[0])*kb)},${f(b[1]+(c[1]-a[1])*kb)} ${f(c[0]-(e[0]-b[0])*kc)},${f(c[1]-(e[1]-b[1])*kc)} ${f(c[0])},${f(c[1])}`;
+  }
+  return d + 'Z';
+}
 function shapeSVG(s){
-  return shapesOf(s).map(p => p.t === 'e' ? `<ellipse class="sh" cx="${p.cx}" cy="${p.cy}" rx="${p.rx}" ry="${p.ry}"/>` : `<polygon class="sh" points="${p.pts.map(q=>q.join(',')).join(' ')}"/>`).join('');
+  return shapesOf(s).map(p => p.t === 'e' ? `<ellipse class="sh" cx="${p.cx}" cy="${p.cy}" rx="${p.rx}" ry="${p.ry}"/>` : `<path class="sh" d="${smoothPath(p.pts, p.hard)}"/>`).join('');
 }
 function shapeCenter(s){ const b = parseShape(s).box; return [(b[0]+b[2])/2, (b[1]+b[3])/2]; }
 function labelPos(s){ if (s.lx != null) return [s.lx, s.ly]; const b = parseShape(s).box; return [(b[0]+b[2])/2, Math.max(3, b[1] - 3.5)]; }
@@ -416,7 +426,6 @@ function hot(j, on){
   zoom.querySelectorAll(`[data-s="${j}"]`).forEach(el => el.classList.toggle('hot', on));
   side.querySelectorAll(`.chips button[data-s="${j}"]`).forEach(el => el.classList.toggle('hot', on));
 }
-if (/[?&]grid/.test(location.search)) { const st=document.createElement('style'); st.textContent='.zoom::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,0,0,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,0,0,.7) 1px,transparent 1px),linear-gradient(rgba(255,255,0,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,0,.35) 1px,transparent 1px);background-size:10% 10%,10% 10%,2.5% 2.5%,2.5% 2.5%}'; document.head.appendChild(st); window.__dbg = {cars, load:(i)=>load(i)}; }
 function applyZoom(){
   const c = cars[cur];
   zoom.classList.toggle('has-sel', spotSel >= 0);
