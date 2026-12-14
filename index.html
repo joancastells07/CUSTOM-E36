@@ -485,13 +485,13 @@ const GROUPS = [
   {id:'b12', name:'Kit Bilstein/Eibach B12 Sportline (E36 09/90–05/92)', price:1074.44, ship:null, reforma:'suspensio',
    note:'És la referència per a cotxes fabricats abans del 06/92, com el teu. Porta documentació TÜV, però a Espanya és reforma i s\'ha d\'homologar.',
    shop:'Eibach Shop', url:'https://www.eibach-shop.com/b12-sportline-bmw-3-e36-09.90-05.92-p-137727.html',
-   img:'https://www.eibach-shop.com/media/9e/a7/87/1721299166/eibachb12_sportline.jpg'}
+   img:'b12.jpg'}
  ]}
 ];
 const ALL = GROUPS.flatMap(g => g.items.map(it => ({...it, g:g.id})));
 const KEY = 'e36-legal-v1';
 let sel = new Set(), budget = 100;
-try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); sel = new Set(s.sel || ['meca_bumper','paint','meca_fogs']); budget = s.budget ?? 100; } catch(e) { sel = new Set(['meca_bumper','paint','meca_fogs']); }
+try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); sel = new Set(s.sel || ['meca_bumper','meca_fogs']); budget = s.budget ?? 100; } catch(e) { sel = new Set(['meca_bumper','meca_fogs']); }
 const eur = n => n.toLocaleString('ca-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const list = document.getElementById('lgList'), sum = document.getElementById('lgSum');
