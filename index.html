@@ -416,7 +416,7 @@ function hot(j, on){
   zoom.querySelectorAll(`[data-s="${j}"]`).forEach(el => el.classList.toggle('hot', on));
   side.querySelectorAll(`.chips button[data-s="${j}"]`).forEach(el => el.classList.toggle('hot', on));
 }
-if (/[?&]grid/.test(location.search)) { const st=document.createElement('style'); st.textContent='.zoom::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,0,0,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,0,0,.55) 1px,transparent 1px);background-size:10% 10%}'; document.head.appendChild(st); }
+if (/[?&]grid/.test(location.search)) { const st=document.createElement('style'); st.textContent='.zoom::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,0,0,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,0,0,.7) 1px,transparent 1px),linear-gradient(rgba(255,255,0,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,0,.35) 1px,transparent 1px);background-size:10% 10%,10% 10%,2.5% 2.5%,2.5% 2.5%}'; document.head.appendChild(st); window.__dbg = {cars, load:(i)=>load(i)}; }
 function applyZoom(){
   const c = cars[cur];
   zoom.classList.toggle('has-sel', spotSel >= 0);
